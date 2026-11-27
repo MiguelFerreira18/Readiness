@@ -5,6 +5,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
+using readiness.repository;
+using readiness.service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -87,6 +89,15 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<UserBookService>();
 builder.Services.AddScoped<UserBookRepository>();
 
+
+//Book Scopes
+
+builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+
+//  Scopes
+builder.Services.AddScoped<IBookCategoryService, BookCategoryService>();
+builder.Services.AddScoped<IBookCategoryRepository, BookCategoryRepository>();
 
 var app = builder.Build();
 

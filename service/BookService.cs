@@ -22,7 +22,7 @@ public class BookService : IBookService
     
     public async Task<BookResponse?> CreateAsync(Book book, long userId)
     {
-        if (await _bookRepository.ExistsByIsbnAsync(book.Isbn))    return null;
+        if (await _bookRepository.ExistsByIsbnAsync(book.Isbn)) return null;
         await _bookRepository.AddAsync(book);
         return await _bookRepository.GetBookByIdAsync(book.Id);
     }

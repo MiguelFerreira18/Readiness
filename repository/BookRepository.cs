@@ -8,7 +8,7 @@ public interface IBookRepository
 }
 
 
-public class BookRepository
+public class BookRepository : IBookRepository
 {
     
     private readonly AppDbContext _context;
