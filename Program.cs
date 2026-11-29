@@ -84,6 +84,8 @@ builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenRevocationRepository, TokenRevocationRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+builder.Services.AddScoped<UserBookService>();
+builder.Services.AddScoped<UserBookRepository>();
 
 
 var app = builder.Build();

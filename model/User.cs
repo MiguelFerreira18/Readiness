@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
+
 [Table("User")]
 public class User
 {
@@ -22,5 +23,5 @@ public class User
     public Role Role { get; set; }
 
     public virtual List<Review> Reviews { get; set; } = new();
-    public List<UserBook> BookList { get; set; } = new();
+    public virtual List<UserBook> UserBooks { get; set; } = new();
 }
