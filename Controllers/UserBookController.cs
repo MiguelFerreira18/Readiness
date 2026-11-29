@@ -1,11 +1,7 @@
-using System.Collections.Generic;
 using System.IdentityModel.Tokens.Jwt;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using readiness.model;
-using readiness.service;
 
 namespace readiness.Controllers;
 
@@ -14,17 +10,17 @@ namespace readiness.Controllers;
 [Authorize]
 public class UserBookController : ControllerBase
 {
-    private readonly BookService _bookService;
+    private readonly UserBookService _userBookService;
 
-    public UserBookController(BookService bookService)
+    public UserBookController(UserBookService userBookService)
     {
-        _bookService = bookService;
+        _userBookService = userBookService;
     }
 
     // --- ALTERAR ESTADO ---
 
     [HttpPost("status")]
-    public async Task<IActionResult> SetStatus([FromBody] UserBookStatusDto dto)
+    public async Task<IActionResult> SetStatus([FromBody] UserBookRequest dto)
     {
         var userClaimId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
         if (!long.TryParse(userClaimId, out var userId))
@@ -32,12 +28,12 @@ public class UserBookController : ControllerBase
             return Unauthorized(new { message = "A valid authentication token is required." });
         }
 
-        await _bookService.SetBookStatusAsync(userId, dto.BookId, dto.Status);
-        return Ok("Estado atualizado com sucesso!");
+        await _userBookService.SetBookStatusAsync(userId, dto.BookId, dto.Status);
+        return Ok("Status updated successfully!");
     }
 
     [HttpDelete("status")]
-    public async Task<IActionResult> RemoveStatus([FromBody] UserBookStatusDto dto)
+    public async Task<IActionResult> RemoveStatus([FromBody] UserBookRequest dto)
     {
         var userClaimId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
         if (!long.TryParse(userClaimId, out var userId))
@@ -45,8 +41,8 @@ public class UserBookController : ControllerBase
             return Unauthorized(new { message = "A valid authentication token is required." });
         }
 
-        await _bookService.RemoveBookStatusAsync(userId, dto.BookId, dto.Status);
-        return Ok("Estado removido com sucesso!");
+        await _userBookService.RemoveBookStatusAsync(userId, dto.BookId, dto.Status);
+        return NoContent();
     }
 
     // --- CONSULTAS (GETs) ---
@@ -60,7 +56,7 @@ public class UserBookController : ControllerBase
             return Unauthorized(new { message = "A valid authentication token is required." });
         }
 
-        return Ok(await _bookService.GetAllWishesAsync(userId));
+        return Ok(await _userBookService.GetAllWishesAsync(userId));
     }
 
     [HttpGet("read")]
@@ -72,7 +68,7 @@ public class UserBookController : ControllerBase
             return Unauthorized(new { message = "A valid authentication token is required." });
         }
 
-        return Ok(await _bookService.GetAllReadBooksAsync(userId));
+        return Ok(await _userBookService.GetAllReadBooksAsync(userId));
     }
 
     [HttpGet("toread")]
@@ -84,16 +80,6 @@ public class UserBookController : ControllerBase
             return Unauthorized(new { message = "A valid authentication token is required." });
         }
 
-        return Ok(await _bookService.GetAllToReadBooksAsync(userId));
+        return Ok(await _userBookService.GetAllToReadBooksAsync(userId));
     }
-}
-
-// --- DTO  ---
-public class UserBookStatusDto
-{
-    public long BookId { get; set; }
-
-
-    [JsonConverter(typeof(JsonStringEnumConverter))]
-    public ReadingStatus Status { get; set; }
 }

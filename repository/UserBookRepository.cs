@@ -1,10 +1,5 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using Microsoft.EntityFrameworkCore;
-using readiness.model;
+﻿using Microsoft.EntityFrameworkCore;
 
-namespace readiness.repository;
 
 public class UserBookRepository
 {
@@ -16,7 +11,7 @@ public class UserBookRepository
     }
 
 
-    public async Task SetBookStatusAsync(long userId, long bookId, ReadingStatus status)
+    public async Task SetBookStatusAsync(long userId, long bookId, BookStatus status)
     {
         var userBook = await _context.UserBooks
             .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId);
@@ -39,7 +34,7 @@ public class UserBookRepository
     }
 
 
-    public async Task RemoveBookStatusAsync(long userId, long bookId, ReadingStatus status)
+    public async Task RemoveBookStatusAsync(long userId, long bookId, BookStatus status)
     {
         var userBook = await _context.UserBooks
             .FirstOrDefaultAsync(ub => ub.UserId == userId && ub.BookId == bookId && ub.Status == status);
@@ -52,14 +47,13 @@ public class UserBookRepository
     }
 
 
-    public async Task<List<Book>> GetBooksByStatusAsync(long userId, ReadingStatus status)
+    public async Task<List<Book>> GetBooksByStatusAsync(long userId, BookStatus status)
     {
-        var userBooks = await _context.UserBooks
-            .Where(ub => ub.UserId == userId && ub.Status == status)
-            .ToListAsync();
-
-        var bookIds = userBooks.Select(ub => ub.BookId).ToList();
-
-        return await _context.Books.Where(b => bookIds.Contains(b.Id)).ToListAsync();
+        return await _context.UserBooks
+            .AsNoTracking()
+                    .Where(ub => ub.UserId == userId && ub.Status == status)
+                    .Select(ub => ub.Book)
+                    .ToListAsync();
     }
+
 }

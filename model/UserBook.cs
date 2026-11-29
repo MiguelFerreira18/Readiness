@@ -1,8 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace readiness.model;
-
 public class UserBook
 {
 
@@ -25,5 +23,5 @@ public class UserBook
 
 
     [Required]
-    public ReadingStatus Status { get; set; }
+    public BookStatus Status { get; set; }
 }
