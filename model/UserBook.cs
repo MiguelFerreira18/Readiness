@@ -1,20 +1,29 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace readiness.model;
 
 public class UserBook
 {
-    // Chave primária desta tabela de ligação
+
+    [Key]
     public long Id { get; set; }
 
-    // 1. Ligação ao Utilizador
 
+    [Required]
     public long UserId { get; set; }
+
+
+    [ForeignKey("UserId")]
     public virtual User User { get; set; } = null!;
 
-    // 2. Ligação ao Livro
+    [Required]
     public long BookId { get; set; }
+
+    [ForeignKey("BookId")]
     public virtual Book Book { get; set; } = null!;
 
-    // 3. O Estado do livro
 
+    [Required]
     public ReadingStatus Status { get; set; }
 }
