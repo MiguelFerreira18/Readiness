@@ -9,7 +9,7 @@ public interface IBookService
     Task<BookResponse?> CreateAsync(Book book, long userId);
     Task<BookResponse?> UpdateAsync(Book updated);
     Task<List<BookResponse>> GetAllAsync();
-    Task<BookResponse> GetByIdAsync(long id);
+    Task<BookResponse?> GetByIdAsync(long id);
 }
 
 
@@ -31,7 +31,8 @@ public class BookService : IBookService
     
     public async Task<BookResponse?> UpdateAsync( Book toUpdate)
     {
-        Book updatedBook = await _bookRepository.UpdateAsync(toUpdate);
+        Book? updatedBook = await _bookRepository.UpdateAsync(toUpdate);
+        if (updatedBook is null) return null;
         return updatedBook.ToResponse();
     }
     
@@ -41,7 +42,7 @@ public class BookService : IBookService
         return books.Select(b => b.ToResponse()).ToList();
     }
     
-    public async Task<BookResponse> GetByIdAsync(long id)
+    public async Task<BookResponse?> GetByIdAsync(long id)
     {
         return await _bookRepository.GetBookByIdAsync(id);
     }

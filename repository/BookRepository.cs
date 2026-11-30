@@ -4,10 +4,10 @@ using readiness.mapper;
 public interface IBookRepository
 {
     public Task<Book> AddAsync(Book book);
-    public Task<BookResponse> GetBookByIdAsync(long id);
+    public Task<BookResponse?> GetBookByIdAsync(long id);
     public Task<List<Book>> GetAllAsync();
     public Task<bool> ExistsByIsbnAsync(long isbn);
-    public Task<Book> UpdateAsync(Book book);
+    public Task<Book?> UpdateAsync(Book book);
 }
 
 
