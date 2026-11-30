@@ -50,5 +50,13 @@ public class AppDbContext : DbContext
             new Category { Id = 7, Type = CategoryType.Manga },
             new Category { Id = 8, Type = CategoryType.Comic }
         );
+
+        modelBuilder.Entity<AuthorBook>()
+        .HasIndex(authorBook => authorBook.UserId)
+        .IsUnique();
+
+        modelBuilder.Entity<AuthorBook>()
+        .HasIndex(authorBook => authorBook.BookId)
+        .IsUnique();
     }
 }
