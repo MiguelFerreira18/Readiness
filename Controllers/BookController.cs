@@ -9,13 +9,13 @@ namespace readiness.Controllers;
 
 [ApiController]
 [Route("api/books")]
-[Authorize]
 public class BookController : ControllerBase
 {
     private readonly IBookService _service;
     public BookController(IBookService service) => _service = service;
 
     [HttpPost]
+    [Authorize]
     public async Task<ActionResult<BookResponse>> Create(CreateBookRequest request)
     {
         var userClaimId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
@@ -68,6 +68,7 @@ public class BookController : ControllerBase
     
     
     [HttpPut("{id}")]
+    [Authorize]
     public async Task<ActionResult<BookResponse>> Update(long id, UpdateBookRequest request)
     {
         var userClaimId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
@@ -79,7 +80,7 @@ public class BookController : ControllerBase
             return Forbid();
 
         Book entityToSave = request.ToEntity();
-        
+        entityToSave.Id = id;
         var updated = await _service.UpdateAsync(entityToSave);
         
         if (updated is null)
