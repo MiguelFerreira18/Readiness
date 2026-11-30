@@ -19,6 +19,17 @@
         NumberOfPage = request.NumberOfPage,
         Isbn = request.Isbn
     };
+    
+    public static Book ToEntity(this UpdateBookRequest request) => new()
+    {
+        Name = request.Name.Trim(),
+        Summary = request.Summary?.Trim(),
+        Publisher = request.Publisher.Trim(),
+        YearOfRelease = request.YearOfRelease,
+        NumberOfPage = request.NumberOfPage,
+        Isbn = request.Isbn
+    };
+
 
     
     public static IQueryable<BookResponse> ProjectToResponse(this IQueryable<Book> query)
