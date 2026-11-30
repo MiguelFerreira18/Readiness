@@ -47,4 +47,46 @@ public class BookController : ControllerBase
 
         return Created($"/api/books/{created.Id}", created);
     }
+    
+    [HttpGet]
+    public async Task<ActionResult<List<BookResponse>>> GetAll()
+    {
+         List <BookResponse> response = await _service.GetAllAsync();
+        return Ok(response);
+    }
+    
+    [HttpGet("{id}")]
+    public async Task<ActionResult<BookResponse>> GetById(long id)
+    {
+        var book = await _service.GetByIdAsync(id);
+        
+        if (book is null) 
+            return NotFound(new { message = "Book not found." });
+
+        return Ok(book);
+    }
+    
+    
+    [HttpPut("{id}")]
+    public async Task<ActionResult<BookResponse>> Update(long id, UpdateBookRequest request)
+    {
+        var userClaimId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
+        if (!long.TryParse(userClaimId, out var userId))
+            return Unauthorized(new { message = "A valid authentication token is required." });
+        
+        string roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
+        if (!Enum.TryParse<Role>(roleClaim, ignoreCase: true, out var role) || role != Role.Administrator)
+            return Forbid();
+
+        Book entityToSave = request.ToEntity();
+        
+        var updated = await _service.UpdateAsync(entityToSave);
+        
+        if (updated is null)
+            return NotFound(new { message = "Book not found." });
+
+        return Ok(updated);
+    }
+
+
 }

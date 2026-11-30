@@ -21,6 +21,25 @@ public record CreateBookRequest(
     List<String>? Categories
 );
 
+public record UpdateBookRequest(
+    [MaxLength(255)]
+    string Name,
+
+    [MaxLength(4000)]
+    string? Summary,
+
+    [MaxLength(150)]
+    string Publisher,
+    
+    int YearOfRelease,
+
+    [Range(1, int.MaxValue)]
+    int NumberOfPage,
+    
+    long Isbn
+);
+
+
 public record BookResponse(
     long Id,
     string Name,

@@ -11,8 +11,7 @@ public class Book
     [MaxLength(4000)]
     public string? Summary { get; set; }
 
-    [MaxLength(150), Required]
-    public string? Publisher { get; set; }
+    [MaxLength(150), Required] public string Publisher { get; set; } = "Not Defined";
     
     [Required]
     public int YearOfRelease { get; set; }
