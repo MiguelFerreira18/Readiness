@@ -90,6 +90,9 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<UserBookService>();
 builder.Services.AddScoped<UserBookRepository>();
 
+builder.Services.AddScoped<AuthorBookService>();
+builder.Services.AddScoped<AuthorBookRepository>();
+
 //Book Scopes
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();

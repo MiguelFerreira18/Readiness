@@ -24,7 +24,7 @@ public class AppDbContext : DbContext
         .Property(u => u.Role)
         .HasConversion<string>()
         .HasMaxLength(20);
-       
+
         modelBuilder.Entity<User>()
         .Property(u => u.Email)
         .HasMaxLength(254);
@@ -40,6 +40,13 @@ public class AppDbContext : DbContext
         modelBuilder.Entity<Review>()
         .HasQueryFilter(r => !r.IsDeleted);
 
+        modelBuilder.Entity<AuthorBook>()
+        .HasIndex(authorBook => authorBook.UserId)
+        .IsUnique();
+
+        modelBuilder.Entity<AuthorBook>()
+        .HasIndex(authorBook => authorBook.BookId)
+        .IsUnique();
         // modelBuilder.Entity<Category>().HasData(
         //     new Category { Id = 1, Type =  CategoryType.Fantasy },
         //     new Category { Id = 2, Type = CategoryType.SciFi },
