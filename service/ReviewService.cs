@@ -4,7 +4,7 @@ public interface IReviewService
 {
     Task<List<ReviewResponse>> GetAllAsync(ReviewFilter? Filter);
     Task<ReviewResponse?> GetByIdAsync(long id);
-    Task<ReviewResponse?> CreateAsync(CreateReviewRequest request, long userId);
+    Task<CreateReviewResult> CreateAsync(CreateReviewRequest request, long userId);
     Task<ReviewResponse?> UpdateAsync(long userId, long id, UpdateReviewRequest request);
     Task<bool> DeleteAsync(long userId, long id, bool isAdmin);
 
@@ -14,16 +14,26 @@ public interface IReviewService
 public class ReviewService : IReviewService
 {
     private readonly IReviewRepository _repository;
-    public ReviewService(IReviewRepository repository) => _repository = repository;
-
-    public async Task<ReviewResponse?> CreateAsync(CreateReviewRequest request, long userId)
+    private readonly IAuthRepository _authRepository;
+    public ReviewService(IReviewRepository repository, IAuthRepository authRepository)
     {
+        this._repository = repository;
+        this._authRepository = authRepository;
+    }
+
+    public async Task<CreateReviewResult> CreateAsync(CreateReviewRequest request, long userId)
+    {
+        var user = await _authRepository.GetUserByIdAsync(userId);
+        if (user is not null && user.IsBlocked) return new(CreateReviewStatus.UserBlocked);
+
         var review = await _repository.GetReviewByBookIdAndUserIdAsync(request.BookId, userId);
-        if (review is not null) return null;
+        if (review is not null) return new(CreateReviewStatus.AlreadyReviewed);
 
         var newReview = request.ToEntity(userId);
         await _repository.AddAsync(newReview);
-        return (await _repository.GetReviewResponseByIdAsync(newReview.Id))!;
+
+        var response = await _repository.GetReviewResponseByIdAsync(newReview.Id);
+        return new(CreateReviewStatus.Created, response!);
     }
 
     public async Task<List<ReviewResponse>> GetAllAsync(ReviewFilter? filter)
@@ -35,9 +45,11 @@ public class ReviewService : IReviewService
         else
         {
             var reviews = await _repository.GetAllReviewResponseAsync();
-            var newReviews = new List<ReviewResponse>(); 
-            foreach(var review in reviews){
-                if(filter.Matches(review)){
+            var newReviews = new List<ReviewResponse>();
+            foreach (var review in reviews)
+            {
+                if (filter.Matches(review))
+                {
                     newReviews.Add(review);
                 }
             }

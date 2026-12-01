@@ -5,9 +5,10 @@ using Xunit;
 public class ReviewServiceTests
 {
     private readonly Mock<IReviewRepository> _repo = new();
+    private readonly Mock<IAuthRepository> _authRepo = new();
     private readonly ReviewService _sut;
 
-    public ReviewServiceTests() => _sut = new ReviewService(_repo.Object);
+    public ReviewServiceTests() => _sut = new ReviewService(_repo.Object, _authRepo.Object);
 
     private static CreateReviewRequest ACreateRequest(
         long bookId = 10,
@@ -47,11 +48,12 @@ public class ReviewServiceTests
         long bookId = 10L;
         var request = ACreateRequest(bookId: bookId);
         _repo.Setup(r => r.GetReviewByBookIdAndUserIdAsync(bookId, 1L))
-        .ReturnsAsync(new Review { Id = 50L, UserId = 1L });
+            .ReturnsAsync(new Review { Id = 50L, UserId = 1L });
 
         var result = await _sut.CreateAsync(request, userId: 1L);
 
-        Assert.Null(result);
+        Assert.Equal(CreateReviewStatus.AlreadyReviewed, result.Status);
+        Assert.Null(result.Review);
         _repo.Verify(r => r.AddAsync(It.IsAny<Review>()), Times.Never);
     }
 
@@ -63,13 +65,14 @@ public class ReviewServiceTests
         var response = AResponse();
 
         _repo.Setup(r => r.GetReviewByBookIdAndUserIdAsync(bookId, 1L))
-        .ReturnsAsync((Review?)null);
+            .ReturnsAsync((Review?)null);
         _repo.Setup(r => r.GetReviewResponseByIdAsync(It.IsAny<long>()))
-        .ReturnsAsync(response);
+            .ReturnsAsync(response);
 
         var result = await _sut.CreateAsync(request, userId: 1L);
 
-        Assert.Same(response, result);
+        Assert.Equal(CreateReviewStatus.Created, result.Status);
+        Assert.Same(response, result.Review);
         _repo.Verify(r => r.AddAsync(It.Is<Review>(x => x.UserId == 1L)), Times.Once);
     }
 
@@ -395,5 +398,18 @@ public class ReviewServiceTests
         Assert.True(result);
         Assert.True(review.IsDeleted);
         _repo.Verify(r => r.SaveAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task CreateAsync_UserBlocked_ReturnsUserBlockedAndDoesNotAdd()
+    {
+        _authRepo.Setup(r => r.GetUserByIdAsync(1L))
+            .ReturnsAsync(new User { Id = 1L, IsBlocked = true });
+
+        var result = await _sut.CreateAsync(ACreateRequest(), userId: 1L);
+
+        Assert.Equal(CreateReviewStatus.UserBlocked, result.Status);
+        Assert.Null(result.Review);
+        _repo.Verify(r => r.AddAsync(It.IsAny<Review>()), Times.Never);
     }
 }

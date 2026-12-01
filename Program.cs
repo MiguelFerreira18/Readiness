@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using System.Security.Claims;
 using System.Text;
 using System.IdentityModel.Tokens.Jwt;
+using readiness.service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -80,14 +81,25 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 //Review scopes
 builder.Services.AddScoped<IReviewRepository, ReviewRepository>();
 builder.Services.AddScoped<IReviewService, ReviewService>();
+
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITokenRevocationRepository, TokenRevocationRepository>();
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
 builder.Services.AddScoped<UserBookService>();
 builder.Services.AddScoped<UserBookRepository>();
+
 builder.Services.AddScoped<AuthorBookService>();
 builder.Services.AddScoped<AuthorBookRepository>();
+
+//Book Scopes
+builder.Services.AddScoped<IBookService, BookService>();
+builder.Services.AddScoped<IBookRepository, BookRepository>();
+
+
+//Admin Scopes
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
 
