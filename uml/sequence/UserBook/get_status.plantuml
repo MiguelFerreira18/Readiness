@@ -1,0 +1,25 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "UserBookController" as controller
+participant "UserBookService" as service
+participant "BookRepository" as repository
+participant "AppDbContext" as context
+
+web -> controller : GET /api/userbooks/wish\n+ JWT cookie
+controller -> controller : Read and parse "sub" claim
+
+alt userId claim is missing or invalid
+    controller --> web : 401 Unauthorized\n"A valid authentication token is required."
+else userId is valid
+    controller -> service : GetAllWishesAsync(userId)
+    service -> repository : GetBooksByStatusAsync(userId, BookStatus.Wish)
+    repository -> context : Query books by userId and status\n(AsNoTracking)
+    context --> repository : List<Book> books
+    repository --> service : books
+    service --> controller : books
+    controller --> web : 200 OK\nbody: List<Book>
+end
+@enduml

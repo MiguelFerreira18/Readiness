@@ -1,0 +1,39 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "AuthController" as controller
+participant "AuthService" as service
+participant "AuthRepository" as repository
+participant "IPasswordHasher" as passwordHasher
+participant "ITokenService" as tokenService
+
+web -> controller : POST /api/auth/login (LoginRequest)
+controller -> service : LoginAsync(request)
+service -> service : Trim and lowercase email
+service -> repository : GetUserByEmailAsync(normalizedEmail)
+repository --> service : User? user
+
+alt user is null or user.PasswordHash is null
+    service --> controller : null
+else password hash exists
+    service -> passwordHasher : VerifyHashedPassword(user, user.PasswordHash, request.Password)
+    passwordHasher --> service : verificationResult
+
+    alt verificationResult == Failed
+        service --> controller : null
+    else password verified
+        service -> tokenService : CreateToken(user)
+        tokenService --> service : (Value, ExpiresAtUtc)
+        service --> controller : LoginResult(Token, ExpiresAtUtc, User)
+    end
+end
+
+alt login is null
+    controller --> web : 401 Unauthorized\n"Invalid email or password."
+else login succeeded
+    controller -> controller : Append JWT cookie\n(HttpOnly, Secure, SameSite=Strict)
+    controller --> web : 200 OK + Set-Cookie\nbody: LoginUserResponse
+end
+@enduml

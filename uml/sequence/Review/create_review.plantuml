@@ -1,0 +1,71 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "ReviewController" as controller
+participant "ReviewService" as service
+participant "AuthRepository" as authRepository
+participant "BookRepository" as bookRepository
+participant "ReviewRepository" as repository
+participant "UserBookRepository" as userBookRepository
+
+web -> controller : POST /api/reviews (CreateReviewRequest)
+
+controller -> controller : User.FindFirst(JwtRegisteredClaimNames.Sub)
+
+break long.TryParse(userClaimId) fails
+    controller --> web : 401 Unauthorized\n"A valid authentication token is required."
+end
+
+controller -> service : CreateAsync(request, userId)
+service -> authRepository : GetUserByIdAsync(userId)
+authRepository --> service : User? user
+
+break user is null
+    service --> controller : UserNotFound
+    controller --> web : 401 Unauthorized\n"User not found."
+end
+
+break user.IsBlocked
+    service --> controller : UserBlocked
+    controller --> web : 403 Forbidden\n"Your account is blocked."
+end
+
+service -> bookRepository : GetBookByIdAsync(request.BookId)
+bookRepository --> service : book
+
+break book is null
+    service --> controller : BookNotFound
+    controller --> web : 401 Unauthorized\n"Book not found."
+end
+
+service -> repository : GetReviewByBookIdAndUserIdAsync(request.BookId, userId)
+repository --> service : review
+
+break review is not null
+    service --> controller : AlreadyReviewed
+    controller --> web : 409 Conflict\n"You have already reviewed this book."
+end
+
+service -> userBookRepository : isBookOnUser(user.Id, book.Id)
+userBookRepository --> service : isOnUser
+
+opt isOnUser == false
+    service -> userBookRepository : SetBookStatusAsync(user.Id, book.Id, BookStatus.Read)
+    userBookRepository --> service : completed
+end
+
+service -> service : newReview = request.ToEntity(userId)
+service -> repository : AddAsync(newReview)
+repository --> service : completed
+service -> repository : GetReviewResponseByIdAsync(newReview.Id)
+repository --> service : response
+service --> controller : CreateReviewResult(Created, response)
+
+alt created.Status == Created
+    controller --> web : 201 Created\nLocation: GetById(created.Review.id)\nbody: ReviewResponse
+else any other status
+    controller --> web : 500 Internal Server Error
+end
+@enduml

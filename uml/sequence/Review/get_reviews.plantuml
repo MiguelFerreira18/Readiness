@@ -1,0 +1,25 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "ReviewController" as controller
+participant "ReviewService" as service
+participant "ReviewRepository" as repository
+
+web -> controller : GET /api/reviews (ReviewFilter? filter)
+controller -> service : GetAllAsync(filter)
+
+alt filter is null
+    service -> repository : GetAllReviewResponseAsync()
+    repository --> service : List<ReviewResponse>
+    service --> controller : List<ReviewResponse>
+else filter is not null
+    service -> repository : GetAllReviewResponseAsync()
+    repository --> service : reviews
+    service -> service : newReviews = reviews where\nfilter.Matches(review)
+    service --> controller : newReviews
+end
+
+controller --> web : 200 OK\nbody: List<ReviewResponse>
+@enduml

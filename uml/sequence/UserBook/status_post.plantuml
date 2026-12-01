@@ -1,0 +1,34 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "UserBookController" as controller
+participant "UserBookService" as service
+participant "BookRepository" as repository
+participant "AppDbContext" as context
+
+web -> controller : POST /api/userbooks/status (UserBookRequest)\n+ JWT cookie
+controller -> controller : Read and parse "sub" claim
+
+alt userId claim is missing or invalid
+    controller --> web : 401 Unauthorized\n"A valid authentication token is required."
+else userId is valid
+    controller -> service : SetBookStatusAsync(userId, dto.BookId, dto.Status)
+    service -> repository : SetBookStatusAsync(userId, bookId, status)
+    repository -> context : Find UserBook(userId, bookId)
+    context --> repository : UserBook? userBook
+
+    alt userBook exists
+        repository -> repository : userBook.Status = status
+    else userBook is null
+        repository -> context : UserBooks.Add(new UserBook)
+    end
+
+    repository -> context : SaveChangesAsync()
+    context --> repository : completed
+    repository --> service : completed
+    service --> controller : completed
+    controller --> web : 200 OK\n"Status updated successfully!"
+end
+@enduml

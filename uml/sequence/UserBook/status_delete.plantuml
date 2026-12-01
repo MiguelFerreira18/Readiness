@@ -1,0 +1,32 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "UserBookController" as controller
+participant "UserBookService" as service
+participant "BookRepository" as repository
+participant "AppDbContext" as context
+
+web -> controller : DELETE /api/userbooks/status (UserBookRequest)\n+ JWT cookie
+controller -> controller : Read and parse "sub" claim
+
+alt userId claim is missing or invalid
+    controller --> web : 401 Unauthorized\n"A valid authentication token is required."
+else userId is valid
+    controller -> service : RemoveBookStatusAsync(userId, dto.BookId, dto.Status)
+    service -> repository : RemoveBookStatusAsync(userId, bookId, status)
+    repository -> context : Find UserBook(userId, bookId, status)
+    context --> repository : UserBook? userBook
+
+    opt userBook exists
+        repository -> context : UserBooks.Remove(userBook)
+        repository -> context : SaveChangesAsync()
+        context --> repository : completed
+    end
+
+    repository --> service : completed
+    service --> controller : completed
+    controller --> web : 204 No Content
+end
+@enduml

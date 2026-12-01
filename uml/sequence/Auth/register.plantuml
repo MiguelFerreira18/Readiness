@@ -1,0 +1,40 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "AuthController" as controller
+participant "AuthService" as service
+participant "AuthRepository" as repository
+participant "IPasswordHasher" as passwordHasher
+
+web -> controller : POST /api/auth/register (RegisterRequest)
+controller -> service : RegisterAsync(request)
+service -> service : Trim and lowercase email
+service -> repository : EmailExistsAsync(normalizedEmail)
+repository --> service : emailExists
+
+alt emailExists == true
+    service --> controller : null
+else email is available
+    service -> service : Create User(Email, trimmed Name,\nYearOfBirth, Role.User)
+    service -> passwordHasher : HashPassword(user, request.Password)
+    passwordHasher --> service : passwordHash
+    service -> service : user.PasswordHash = passwordHash
+    service -> repository : AddUserAsync(user)
+
+    alt DbUpdateException (duplicate key)
+        repository --> service : throws DbUpdateException
+        service --> controller : null
+    else user saved
+        repository --> service : completed
+        service --> controller : RegisteredUserResponse(Id, Email, Name, YearOfBirth)
+    end
+end
+
+alt registeredUser is null
+    controller --> web : 409 Conflict\n"An account with this email already exists."
+else registration succeeded
+    controller --> web : 201 Created\nbody: RegisteredUserResponse
+end
+@enduml

@@ -1,0 +1,51 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "BookController" as controller
+participant "BookService" as service
+participant "BookRepository" as repository
+
+web -> controller : POST /api/books (CreateBookRequest)
+
+break not authenticated
+    controller --> web : 401 Unauthorized
+end
+
+controller -> controller : User.FindFirst(JwtRegisteredClaimNames.Sub)
+
+break long.TryParse(userClaimId) fails
+    controller --> web : 401 Unauthorized\n"A valid authentication token is required."
+end
+
+controller -> controller : User.FindFirst(ClaimTypes.Role)
+
+break role parse fails or role != Role.Administrator
+    controller --> web : 403 Forbidden
+end
+
+controller -> controller : Parse request.Categories
+controller -> controller : entityToSave = request.ToEntity()
+controller -> controller : entityToSave.Categories =\ncategories.Select(c => c.ToEntity()).ToList()
+
+controller -> service : CreateAsync(entityToSave, userId)
+service -> repository : ExistsByIsbnAsync(book.Isbn)
+repository --> service : exists
+
+alt exists == true
+    service --> controller : null
+else exists == false
+    service -> repository : AddAsync(book)
+    repository --> service : completed
+    service -> repository : GetBookByIdAsync(book.Id)
+    repository --> service : BookResponse?
+    service --> controller : BookResponse?
+end
+
+alt created is null
+    controller --> web : 409 Conflict\n"A book with this ISBN already exists."
+else created is not null
+    controller --> web : 201 Created\nLocation: /api/books/{created.Id}\nbody: BookResponse
+end
+@enduml

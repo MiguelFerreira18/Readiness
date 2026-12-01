@@ -1,0 +1,69 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Administrator\nWeb Client" as web
+participant "AuthorBooksController" as controller
+participant "AuthorBookService" as service
+participant "AuthorBookRepository" as repository
+participant "AppDbContext" as context
+
+web -> controller : POST /api/author-books/assign\n(AssignAuthorRequestDto) + JWT cookie
+
+break not authenticated or not an Administrator
+    controller --> web : 401 Unauthorized / 403 Forbidden
+end
+
+controller -> service : AssignAsync(request.UserId, request.BookId)
+service -> repository : BookExistsAsync(bookId)
+repository -> context : Books.AnyAsync(bookId)
+context --> repository : bookExists
+repository --> service : bookExists
+
+break bookExists == false
+    service --> controller : BookNotFound
+    controller --> web : 404 Not Found\n"User or book not found."
+end
+
+service -> repository : GetUserByIdAsync(userId)
+repository -> context : Find User(userId)
+context --> repository : User? user
+repository --> service : user
+
+break user is null
+    service --> controller : UserNotFound
+    controller --> web : 404 Not Found\n"User or book not found."
+end
+
+break user.Role == Administrator
+    service --> controller : AdministratorCannotBeAssigned
+    controller --> web : 409 Conflict\n"An Administrator cannot be changed to the author role."
+end
+
+service -> repository : GetByBookIdAsync(bookId)
+repository -> context : Find AuthorBook(bookId)\n(AsNoTracking)
+context --> repository : AuthorBook? bookAssignment
+repository --> service : bookAssignment
+
+break bookAssignment is not null and bookAssignment.UserId == userId
+    service --> controller : AlreadyAssigned
+    controller --> web : 204 No Content
+end
+
+service -> repository : AssignAsync(user, bookId)
+repository -> repository : user.Role = Role.Author
+repository -> context : AuthorBooks.Add(new AuthorBook)
+repository -> context : SaveChangesAsync()
+
+alt DbUpdateException (duplicate key)
+    context --> repository : throws DbUpdateException
+    repository --> service : throws DbUpdateException
+    service --> controller : AssignmentConflict
+    controller --> web : 409 Conflict\n"The assignment conflicts with another request."
+else assignment saved
+    context --> repository : completed
+    repository --> service : completed
+    service --> controller : Assigned
+    controller --> web : 204 No Content
+end
+@enduml

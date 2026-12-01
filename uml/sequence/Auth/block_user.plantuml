@@ -1,0 +1,41 @@
+@startuml
+!theme cerulean
+autonumber
+
+actor "Web Client" as web
+participant "AdminController" as controller
+participant "AdminService" as service
+participant "AuthRepository" as repository
+
+web -> controller : PATCH /api/users/block/{id}
+
+controller -> controller : User.FindFirst(JwtRegisteredClaimNames.Sub)
+
+break long.TryParse(userClaimId) fails
+    controller --> web : 401 Unauthorized\n"A valid authentication token is required."
+end
+
+controller -> controller : User.FindFirst(ClaimTypes.Role)
+
+break role parse fails or role != Role.Administrator
+    controller --> web : 403 Forbidden
+end
+
+controller -> service : BlockUser(id)
+service -> repository : GetUserByIdAsync(userId)
+repository --> service : User? user
+
+alt user is null
+    service --> controller : false
+else user exists
+    service -> repository : SetBlockStatus(true, user)
+    repository --> service : completed
+    service --> controller : true
+end
+
+alt blockedUser == false
+    controller --> web : 404 Not Found\n"User to Block not found"
+else blockedUser == true
+    controller --> web : 200 OK\n"User was blocked"
+end
+@enduml

@@ -5,7 +5,7 @@
 
 #let project = "Readiness"
 #let version = "1.0"
-#let author = "Miguel Ferreira, Miguel Souza, Bernardo Crista, Ana Silva"
+#let author = "Miguel Ferreira, Miguel Sousa, Bernardo Crista, Ana Silva"
 #let date = datetime.today().display("[month repr:long] [day], [year]")
 #let module = "C Sharp"
 #let instructor = "Ricardo Canelas"
@@ -329,22 +329,38 @@ This chapter explains the domain of the API being developed, it will discribe th
 The following chapters describe the data shown on the erd diagram.
 
 == User
-
 The user is the core of the API, he can have multiple roles that define what he can or can't do in the system. In essence, the normal User visualizes and interacts with the whole system,
 this includes being able to add books onto a whishlist, being also able to add books as being _read_ or _to be read_, and also it can add a review of a given book.
 
-If the user has other roles such as moderator role or author role he can have other functionalities on the API. As a moderator he can remove certain reviews, add books into the system and even approve
+If the user has other roles such as administrator role or author role he can have other functionalities on the API. As a administrator he can remove certain reviews, add books into the system and even approve
 author role to be given. Finally, an user that is an author can do all the normal actions of the user but can associate his books to himself. 
-
-== Role
-The Role simply difines what authorizations another user might have on the system. In this case, it has 3 role types, the moderator role, the author role and the user role.
-The user role is attributed to everyone making its sign up on the system as the default role.
 
 == Book
 The Book entity is also one of the core parts of the system. They contain information such as the name of the book, the summary, the publisher of the book, the year of release, the number of pages and the isbn.
 This entity has a relationship with other major entities, such as the review entity and user. 
 
 == Review
+The Review entity is core for the business, as it provides a way for users to submit their opinions and views on the Book they have read, as of now, any user can submit a review, this is because a user might have
+the physical book, and might have forgotten to update its status. The entity has a few important fields, like the text, which is the body of the review,
+the stars, which is the evaluation the user gave to the book, the time it took to read the book, the date of the review, if the review was deleted
+and even if the review was edited.
+
+== UserBook
+When a user is interested in a book, there should be a list that allows them to categorize them the way they want. In the current iteration,
+the UserBook entity, allows users to insert books they want as a wish, or if they already have and are planning to read it or if they acctually already read it.
+The entity it self, contains only three important fields, the book, the user, and the status of that book that the user has defined.
+
+== AuthorBook
+All books have an author, and as such, the administrator of the platform has to manage who is the owner of the books when inserting them, inittially they only have the name of the author. But
+an author is completely capable of submitting a request to request ownership of that book, that component isn't on the program, but the administrator can define which user is the author of what book through
+ the AuthorBook entity. This entity has two important fields, the user and the book, this allows for the connection to be made and to also search all the books an author has.
+
+== BookCategory
+Finally, but not less important, is the BookCategory, in essence all books are categorized, they can be themed around SciFi, Fantasy, Romance, Manga and multiple others.
+A book can have multiple categories, and that's why it is reserved to a completely devoted entity for this feature.
+
+== Sequence Diagram
+
 
  
 
