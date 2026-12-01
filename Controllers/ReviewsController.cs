@@ -36,7 +36,21 @@ public class ReviewController : ControllerBase
             return Unauthorized(new { message = "A valid authentication token is required." });
         }
         var created = await _service.CreateAsync(request, userId);
-        return created is null ? Conflict() : CreatedAtAction(nameof(GetById), new { id = created.id }, created);
+
+        return created.Status switch
+        {
+            CreateReviewStatus.Created =>
+                CreatedAtAction(nameof(GetById), new { id = created.Review!.id }, created.Review),
+            CreateReviewStatus.UserNotFound =>
+                Unauthorized(new { message = "User not found." }),
+            CreateReviewStatus.BookNotFound =>
+                Unauthorized(new { message = "Book not found." }),
+            CreateReviewStatus.UserBlocked =>
+                StatusCode(StatusCodes.Status403Forbidden, new { message = "Your account is blocked." }),
+            CreateReviewStatus.AlreadyReviewed =>
+                Conflict(new { message = "You have already reviewed this book." }),
+            _ => StatusCode(StatusCodes.Status500InternalServerError)
+        };
     }
 
     [HttpPut("{id}")]
@@ -65,7 +79,7 @@ public class ReviewController : ControllerBase
         {
             return Forbid();
         }
-        bool isAdmin = role == Role.Moderator;
+        bool isAdmin = role == Role.Administrator;
         var deleted = await _service.DeleteAsync(userId, id, isAdmin);
         return deleted ? NoContent() : NotFound();
     }

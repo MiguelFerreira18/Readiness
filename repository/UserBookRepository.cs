@@ -1,7 +1,15 @@
 ﻿using Microsoft.EntityFrameworkCore;
 
+public interface IUserBookRepository
+{
+    public Task SetBookStatusAsync(long userId, long bookId, BookStatus status);
+    public Task RemoveBookStatusAsync(long userId, long bookId, BookStatus status);
+    public Task<List<Book>> GetBooksByStatusAsync(long userId, BookStatus status);
+    public Task<bool> isBookOnUser(long userId, long bookId);
+}
 
-public class UserBookRepository
+
+public class UserBookRepository : IUserBookRepository
 {
     private readonly AppDbContext _context;
 
@@ -54,6 +62,11 @@ public class UserBookRepository
                     .Where(ub => ub.UserId == userId && ub.Status == status)
                     .Select(ub => ub.Book)
                     .ToListAsync();
+    }
+
+    public async Task<bool> isBookOnUser(long userId, long bookId)
+    {
+        return await _context.UserBooks.AnyAsync(ub => ub.BookId == bookId && ub.UserId == userId);
     }
 
 }

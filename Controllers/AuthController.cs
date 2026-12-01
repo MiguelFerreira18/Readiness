@@ -28,7 +28,7 @@ public sealed class AuthController : ControllerBase
         var login = await _service.LoginAsync(request);
         if (login is null)
         {
-            return Unauthorized(new { message = "Invalid email or password." });
+            return Unauthorized(new { message = "Invalid email or password. Or the user account you are trying to access is blocked" });
         }
 
         Response.Cookies.Append(

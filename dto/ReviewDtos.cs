@@ -22,3 +22,7 @@ public record ReviewResponse(
     string UserName,
     DateTime DateOfReview
     );
+
+public record CreateReviewResult(
+CreateReviewStatus Status,
+ ReviewResponse? Review = null);
