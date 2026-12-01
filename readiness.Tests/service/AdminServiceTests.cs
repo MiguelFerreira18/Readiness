@@ -1,7 +1,6 @@
 using Moq;
 using Xunit;
 using readiness.service;
-using readiness.repository;
 
 public class AdminServiceTests
 {
