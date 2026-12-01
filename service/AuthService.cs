@@ -76,6 +76,8 @@ public sealed class AuthService : IAuthService
         {
             return null;
         }
+        
+        if(user.IsBlocked) return null;
 
         var verificationResult = _passwordHasher.VerifyHashedPassword(
             user,

@@ -11,8 +11,7 @@ public class Book
     [MaxLength(4000)]
     public string? Summary { get; set; }
 
-    [MaxLength(150), Required]
-    public string? Publisher { get; set; }
+    [MaxLength(150), Required] public string Publisher { get; set; } = "Not Defined";
     
     [Required]
     public int YearOfRelease { get; set; }
@@ -23,9 +22,8 @@ public class Book
     [Required]
     public long Isbn { get; set; }
 
-
-
-    public virtual List<BookCategory> BookCategories { get; set; } = new();
+    public virtual List<BookCategory> Categories { get; set; } = new();
     public virtual List<Review> Reviews { get; set; } = new();
-    public virtual List<UserBook> UserBooks { get; set; } = new();
+    //public ICollection<AuthorBook> AuthorBooks { get; set; } = new List<AuthorBook>();
+    //public ICollection<UserBook> UserBooks { get; set; } = new List<UserBook>();
 }
