@@ -91,7 +91,7 @@ public class BookServiceTests
             }
         };
     }
-    // Given a moderator has a valid JWT token
+    // Given an Administrator has a valid JWT token
     // When he tries to add a valid book with valid information
     // Then the system adds the new book
     [Fact]
@@ -122,7 +122,7 @@ public class BookServiceTests
         _repo.Verify(r => r.AddAsync(It.IsAny<Book>()), Times.Once);
     }
     
-    //Given a moderator has a valid JWT token
+    //Given a Administrator has a valid JWT token
     //When he tries to add a book with an already existing ISBN on the db 
     //Then the system refuses the book
     [Fact]

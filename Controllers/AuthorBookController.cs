@@ -5,7 +5,7 @@ namespace readiness.Controllers;
 
 [ApiController]
 [Route("api/author-books")]
-[Authorize(Roles = nameof(Role.Moderator))]
+[Authorize(Roles = nameof(Role.Administrator))]
 public sealed class AuthorBooksController : ControllerBase
 {
     private readonly AuthorBookService _service;
@@ -33,7 +33,7 @@ public sealed class AuthorBooksController : ControllerBase
             AssignAuthorResult.AdministratorCannotBeAssigned =>
                 Conflict(new
                 {
-                    message = "A moderator cannot be changed to the author role."
+                    message = "An Administrator cannot be changed to the author role."
                 }),
             AssignAuthorResult.AssignmentConflict =>
                 Conflict(new

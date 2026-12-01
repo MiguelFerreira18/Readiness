@@ -29,8 +29,7 @@ public class AuthorBookService
             return AssignAuthorResult.UserNotFound;
         }
 
-        //TODO: Switch to Admin after merge
-        if (user.Role == Role.Moderator)
+        if (user.Role == Role.Administrator)
         {
             return AssignAuthorResult.AdministratorCannotBeAssigned;
         }
