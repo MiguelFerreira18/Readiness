@@ -11,65 +11,55 @@ public class AuthorBookRepository
     }
 
     public Task<bool> BookExistsAsync(
-        long bookId,
-        CancellationToken cancellationToken)
+        long bookId)
     {
         return _context.Books
-            .AnyAsync(book => book.Id == bookId, cancellationToken);
+            .AnyAsync(book => book.Id == bookId);
     }
 
     public Task<AuthorBook?> GetByBookIdAsync(
-        long bookId,
-        CancellationToken cancellationToken)
+        long bookId)
     {
         return _context.AuthorBooks
             .AsNoTracking()
             .FirstOrDefaultAsync(
-                authorBook => authorBook.BookId == bookId,
-                cancellationToken);
+                authorBook => authorBook.BookId == bookId);
     }
 
     public Task<bool> UserHasClaimAsync(
-        long userId,
-        CancellationToken cancellationToken)
+        long userId)
     {
         return _context.AuthorBooks
             .AnyAsync(
-                authorBook => authorBook.UserId == userId,
-                cancellationToken);
+                authorBook => authorBook.UserId == userId);
     }
 
     public async Task AddAsync(
-        AuthorBook authorBook,
-        CancellationToken cancellationToken)
+        AuthorBook authorBook)
     {
         _context.AuthorBooks.Add(authorBook);
-        await _context.SaveChangesAsync(cancellationToken);
+        await _context.SaveChangesAsync();
     }
 
     public Task<User?> GetUserByIdAsync(
-    long userId,
-    CancellationToken cancellationToken)
+    long userId)
     {
         return _context.Users
-            .FirstOrDefaultAsync(user => user.Id == userId, cancellationToken);
+            .FirstOrDefaultAsync(user => user.Id == userId);
     }
 
     public Task<AuthorBook?> GetByUserIdAsync(
-        long userId,
-        CancellationToken cancellationToken)
+        long userId)
     {
         return _context.AuthorBooks
             .AsNoTracking()
             .FirstOrDefaultAsync(
-                authorBook => authorBook.UserId == userId,
-                cancellationToken);
+                authorBook => authorBook.UserId == userId);
     }
 
     public async Task AssignAsync(
         User user,
-        long bookId,
-        CancellationToken cancellationToken)
+        long bookId)
     {
         user.Role = Role.Author;
 
@@ -79,6 +69,6 @@ public class AuthorBookRepository
             BookId = bookId
         });
 
-        await _context.SaveChangesAsync(cancellationToken);
+        await _context.SaveChangesAsync();
     }
 }

@@ -17,41 +17,24 @@ public sealed class AuthorBooksController : ControllerBase
 
     [HttpPost("assign")]
     public async Task<IActionResult> AssignAuthor(
-        [FromBody] AssignAuthorRequestDto request,
-        CancellationToken cancellationToken)
+        [FromBody] AssignAuthorRequestDto request)
     {
         var result = await _service.AssignAsync(
             request.UserId,
-            request.BookId,
-            cancellationToken);
+            request.BookId);
 
         return result switch
         {
             AssignAuthorResult.Assigned or
             AssignAuthorResult.AlreadyAssigned => NoContent(),
-
             AssignAuthorResult.UserNotFound or
             AssignAuthorResult.BookNotFound =>
                 NotFound(new { message = "User or book not found." }),
-
-            AssignAuthorResult.UserAlreadyHasAnotherBook =>
-                Conflict(new
-                {
-                    message = "This user is already assigned to another book."
-                }),
-
-            AssignAuthorResult.BookAlreadyAssigned =>
-                Conflict(new
-                {
-                    message = "This book is already assigned to another user."
-                }),
-
             AssignAuthorResult.AdministratorCannotBeAssigned =>
                 Conflict(new
                 {
                     message = "A moderator cannot be changed to the author role."
                 }),
-
             AssignAuthorResult.AssignmentConflict =>
                 Conflict(new
                 {

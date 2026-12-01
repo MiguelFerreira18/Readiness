@@ -4,8 +4,6 @@ public enum AssignAuthorResult
     AlreadyAssigned,
     UserNotFound,
     BookNotFound,
-    UserAlreadyHasAnotherBook,
-    BookAlreadyAssigned,
     AdministratorCannotBeAssigned,
     AssignmentConflict
 }

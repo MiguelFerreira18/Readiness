@@ -13,51 +13,39 @@ public class AuthorBookService
 
     public async Task<AssignAuthorResult> AssignAsync(
         long userId,
-        long bookId,
-        CancellationToken cancellationToken)
+        long bookId)
     {
-        if (!await _repository.BookExistsAsync(bookId, cancellationToken))
+
+        if (!await _repository.BookExistsAsync(bookId))
         {
             return AssignAuthorResult.BookNotFound;
         }
 
         var user = await _repository.GetUserByIdAsync(
-            userId,
-            cancellationToken);
+            userId);
 
         if (user is null)
         {
             return AssignAuthorResult.UserNotFound;
         }
 
-        var bookAssignment = await _repository.GetByBookIdAsync(
-            bookId,
-            cancellationToken);
-
-        if (bookAssignment is not null)
-        {
-            return bookAssignment.UserId == userId
-                ? AssignAuthorResult.AlreadyAssigned
-                : AssignAuthorResult.BookAlreadyAssigned;
-        }
-
-        var userAssignment = await _repository.GetByUserIdAsync(
-            userId,
-            cancellationToken);
-
-        if (userAssignment is not null)
-        {
-            return AssignAuthorResult.UserAlreadyHasAnotherBook;
-        }
-
+        //TODO: Switch to Admin after merge
         if (user.Role == Role.Moderator)
         {
             return AssignAuthorResult.AdministratorCannotBeAssigned;
         }
 
+        var bookAssignment = await _repository.GetByBookIdAsync(
+            bookId);
+
+        if (bookAssignment is not null && bookAssignment.UserId == userId)
+        {
+            return AssignAuthorResult.AlreadyAssigned;
+        }
+
         try
         {
-            await _repository.AssignAsync(user, bookId, cancellationToken);
+            await _repository.AssignAsync(user, bookId);
             return AssignAuthorResult.Assigned;
         }
         catch (DbUpdateException exception) when (IsDuplicateKey(exception))
