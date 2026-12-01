@@ -88,8 +88,6 @@ builder.Services.AddScoped<UserBookService>();
 builder.Services.AddScoped<UserBookRepository>();
 builder.Services.AddScoped<AuthorBookService>();
 builder.Services.AddScoped<AuthorBookRepository>();
-builder.Services.AddScoped<BookRepository>();
-builder.Services.AddScoped<BookService>();
 
 var app = builder.Build();
 

@@ -46,4 +46,39 @@ public class AuthorBookRepository
         _context.AuthorBooks.Add(authorBook);
         await _context.SaveChangesAsync(cancellationToken);
     }
+
+    public Task<User?> GetUserByIdAsync(
+    long userId,
+    CancellationToken cancellationToken)
+    {
+        return _context.Users
+            .FirstOrDefaultAsync(user => user.Id == userId, cancellationToken);
+    }
+
+    public Task<AuthorBook?> GetByUserIdAsync(
+        long userId,
+        CancellationToken cancellationToken)
+    {
+        return _context.AuthorBooks
+            .AsNoTracking()
+            .FirstOrDefaultAsync(
+                authorBook => authorBook.UserId == userId,
+                cancellationToken);
+    }
+
+    public async Task AssignAsync(
+        User user,
+        long bookId,
+        CancellationToken cancellationToken)
+    {
+        user.Role = Role.Author;
+
+        _context.AuthorBooks.Add(new AuthorBook
+        {
+            UserId = user.Id,
+            BookId = bookId
+        });
+
+        await _context.SaveChangesAsync(cancellationToken);
+    }
 }

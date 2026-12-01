@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -6,8 +5,8 @@ namespace readiness.Controllers;
 
 [ApiController]
 [Route("api/author-books")]
-[Authorize]
-public class AuthorBooksController : ControllerBase
+[Authorize(Roles = nameof(Role.Moderator))]
+public sealed class AuthorBooksController : ControllerBase
 {
     private readonly AuthorBookService _service;
 
@@ -16,42 +15,51 @@ public class AuthorBooksController : ControllerBase
         _service = service;
     }
 
-    [HttpPost("books/{bookId:long}/claim")]
-    public async Task<IActionResult> ClaimBook(
-        long bookId,
+    [HttpPost("assign")]
+    public async Task<IActionResult> AssignAuthor(
+        [FromBody] AssignAuthorRequestDto request,
         CancellationToken cancellationToken)
     {
-        var userClaimId = User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-
-        if (!long.TryParse(userClaimId, out var userId))
-        {
-            return Unauthorized(new
-            {
-                message = "A valid authentication token is required."
-            });
-        }
-
-        var result = await _service.ClaimAsync(
-            userId,
-            bookId,
+        var result = await _service.AssignAsync(
+            request.UserId,
+            request.BookId,
             cancellationToken);
 
         return result switch
         {
-            ClaimAuthorResult.Claimed or
-            ClaimAuthorResult.AlreadyClaimedBySameUser => NoContent(),
+            AssignAuthorResult.Assigned or
+            AssignAuthorResult.AlreadyAssigned => NoContent(),
 
-            ClaimAuthorResult.BookNotFound =>
-                NotFound(new { message = "Book not found." }),
+            AssignAuthorResult.UserNotFound or
+            AssignAuthorResult.BookNotFound =>
+                NotFound(new { message = "User or book not found." }),
 
-            ClaimAuthorResult.UserAlreadyHasAnotherBook =>
-                Conflict(new { message = "This user already claimed another book." }),
+            AssignAuthorResult.UserAlreadyHasAnotherBook =>
+                Conflict(new
+                {
+                    message = "This user is already assigned to another book."
+                }),
 
-            ClaimAuthorResult.BookAlreadyClaimed =>
-                Conflict(new { message = "This book already has an author claim." }),
+            AssignAuthorResult.BookAlreadyAssigned =>
+                Conflict(new
+                {
+                    message = "This book is already assigned to another user."
+                }),
+
+            AssignAuthorResult.AdministratorCannotBeAssigned =>
+                Conflict(new
+                {
+                    message = "A moderator cannot be changed to the author role."
+                }),
+
+            AssignAuthorResult.AssignmentConflict =>
+                Conflict(new
+                {
+                    message = "The assignment conflicts with another request."
+                }),
 
             _ => throw new InvalidOperationException(
-                $"Unexpected claim result: {result}.")
+                $"Unexpected assignment result: {result}.")
         };
     }
 }

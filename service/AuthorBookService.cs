@@ -11,66 +11,58 @@ public class AuthorBookService
         _repository = repository;
     }
 
-    public async Task<ClaimAuthorResult> ClaimAsync(
+    public async Task<AssignAuthorResult> AssignAsync(
         long userId,
         long bookId,
         CancellationToken cancellationToken)
     {
         if (!await _repository.BookExistsAsync(bookId, cancellationToken))
         {
-            return ClaimAuthorResult.BookNotFound;
+            return AssignAuthorResult.BookNotFound;
         }
 
-        var existingClaim = await _repository.GetByBookIdAsync(
+        var user = await _repository.GetUserByIdAsync(
+            userId,
+            cancellationToken);
+
+        if (user is null)
+        {
+            return AssignAuthorResult.UserNotFound;
+        }
+
+        var bookAssignment = await _repository.GetByBookIdAsync(
             bookId,
             cancellationToken);
 
-        if (existingClaim is not null)
+        if (bookAssignment is not null)
         {
-            return existingClaim.UserId == userId
-                ? ClaimAuthorResult.AlreadyClaimedBySameUser
-                : ClaimAuthorResult.BookAlreadyClaimed;
+            return bookAssignment.UserId == userId
+                ? AssignAuthorResult.AlreadyAssigned
+                : AssignAuthorResult.BookAlreadyAssigned;
         }
 
-        if (await _repository.UserHasClaimAsync(userId, cancellationToken))
+        var userAssignment = await _repository.GetByUserIdAsync(
+            userId,
+            cancellationToken);
+
+        if (userAssignment is not null)
         {
-            return ClaimAuthorResult.UserAlreadyHasAnotherBook;
+            return AssignAuthorResult.UserAlreadyHasAnotherBook;
+        }
+
+        if (user.Role == Role.Moderator)
+        {
+            return AssignAuthorResult.AdministratorCannotBeAssigned;
         }
 
         try
         {
-            await _repository.AddAsync(
-                new AuthorBook
-                {
-                    UserId = userId,
-                    BookId = bookId
-                },
-                cancellationToken);
-
-            return ClaimAuthorResult.Claimed;
+            await _repository.AssignAsync(user, bookId, cancellationToken);
+            return AssignAuthorResult.Assigned;
         }
         catch (DbUpdateException exception) when (IsDuplicateKey(exception))
         {
-            var bookClaim = await _repository.GetByBookIdAsync(
-                bookId,
-                cancellationToken);
-
-            if (bookClaim?.UserId == userId)
-            {
-                return ClaimAuthorResult.AlreadyClaimedBySameUser;
-            }
-
-            if (bookClaim is not null)
-            {
-                return ClaimAuthorResult.BookAlreadyClaimed;
-            }
-
-            if (await _repository.UserHasClaimAsync(userId, cancellationToken))
-            {
-                return ClaimAuthorResult.UserAlreadyHasAnotherBook;
-            }
-
-            throw;
+            return AssignAuthorResult.AssignmentConflict;
         }
     }
 
