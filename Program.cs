@@ -93,9 +93,12 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<IBookService, BookService>();
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 
-//  Scopes
+// BookCategory  Scopes
 builder.Services.AddScoped<IBookCategoryService, BookCategoryService>();
 builder.Services.AddScoped<IBookCategoryRepository, BookCategoryRepository>();
+
+//Admin Scopes
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
 

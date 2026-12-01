@@ -19,6 +19,8 @@ public class User
     [Required, MaxLength(64)]
     public string? PasswordHash { get; set; }
 
+    public bool IsBlocked { get; set; } = false;
+
     public Role Role { get; set; }
 
     public virtual List<Review> Reviews { get; set; } = new();
