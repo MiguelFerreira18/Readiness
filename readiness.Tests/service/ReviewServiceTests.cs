@@ -6,9 +6,12 @@ public class ReviewServiceTests
 {
     private readonly Mock<IReviewRepository> _repo = new();
     private readonly Mock<IAuthRepository> _authRepo = new();
+    private readonly Mock<IBookRepository> _bookRepository = new();
+    private readonly Mock<IUserBookRepository> _userBookRepository = new();
+
     private readonly ReviewService _sut;
 
-    public ReviewServiceTests() => _sut = new ReviewService(_repo.Object, _authRepo.Object);
+    public ReviewServiceTests() => _sut = new ReviewService(_repo.Object, _authRepo.Object, _bookRepository.Object, _userBookRepository.Object);
 
     private static CreateReviewRequest ACreateRequest(
         long bookId = 10,
@@ -41,12 +44,23 @@ public class ReviewServiceTests
         int? StarStart = 1,
         int? StartFinish = 5
     ) => new(TimeToReadStart, TimeToReadFinish, DateOfReviewStart, DateOfReviewFinish, StarStart, StartFinish);
+    private static BookResponse ABookResponse(
+        long id = 10,
+        string name = "simarillion",
+        string? summary = "Middle earth book",
+        string publisher = "Tolkien",
+        int yearOfRelease = 1999,
+        int numberOfPage = 500,
+        long isbn = 1030394586,
+        List<String>? categories = null) =>
+        new(id, name, summary, publisher, yearOfRelease, numberOfPage, isbn, categories);
 
     [Fact]
     public async Task CreateAsync_UserAlreadyReviewdBook_ReturnsNullAndDoesNotAdd()
     {
         long bookId = 10L;
         var request = ACreateRequest(bookId: bookId);
+        GivenExistingUserAndBook(userId: 1L, bookId);
         _repo.Setup(r => r.GetReviewByBookIdAndUserIdAsync(bookId, 1L))
             .ReturnsAsync(new Review { Id = 50L, UserId = 1L });
 
@@ -64,6 +78,7 @@ public class ReviewServiceTests
         var request = ACreateRequest(bookId: bookId);
         var response = AResponse();
 
+        GivenExistingUserAndBook(userId: 1L, bookId: bookId);
         _repo.Setup(r => r.GetReviewByBookIdAndUserIdAsync(bookId, 1L))
             .ReturnsAsync((Review?)null);
         _repo.Setup(r => r.GetReviewResponseByIdAsync(It.IsAny<long>()))
@@ -411,5 +426,13 @@ public class ReviewServiceTests
         Assert.Equal(CreateReviewStatus.UserBlocked, result.Status);
         Assert.Null(result.Review);
         _repo.Verify(r => r.AddAsync(It.IsAny<Review>()), Times.Never);
+    }
+
+    private void GivenExistingUserAndBook(long userId = 1L, long bookId = 10L)
+    {
+        _authRepo.Setup(r => r.GetUserByIdAsync(userId))
+            .ReturnsAsync(new User { Id = userId, IsBlocked = false });
+        _bookRepository.Setup(r => r.GetBookByIdAsync(bookId))
+            .ReturnsAsync(ABookResponse(categories: new List<string> { "Fantasy" }));
     }
 }

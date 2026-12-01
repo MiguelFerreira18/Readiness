@@ -42,7 +42,9 @@ public class ReviewController : ControllerBase
             CreateReviewStatus.Created =>
                 CreatedAtAction(nameof(GetById), new { id = created.Review!.id }, created.Review),
             CreateReviewStatus.UserNotFound =>
-                Unauthorized(new { message = "User no longer exists." }),
+                Unauthorized(new { message = "User not found." }),
+            CreateReviewStatus.BookNotFound =>
+                Unauthorized(new { message = "Book not found." }),
             CreateReviewStatus.UserBlocked =>
                 StatusCode(StatusCodes.Status403Forbidden, new { message = "Your account is blocked." }),
             CreateReviewStatus.AlreadyReviewed =>

@@ -15,22 +15,36 @@ public class ReviewService : IReviewService
 {
     private readonly IReviewRepository _repository;
     private readonly IAuthRepository _authRepository;
-    public ReviewService(IReviewRepository repository, IAuthRepository authRepository)
+    private readonly IBookRepository _bookRepository;
+    private readonly IUserBookRepository _userBookRepository;
+    public ReviewService(IReviewRepository repository, IAuthRepository authRepository, IBookRepository bookRepository, IUserBookRepository userBookRepository)
     {
         this._repository = repository;
         this._authRepository = authRepository;
+        this._bookRepository = bookRepository;
+        this._userBookRepository = userBookRepository;
     }
 
     public async Task<CreateReviewResult> CreateAsync(CreateReviewRequest request, long userId)
     {
         var user = await _authRepository.GetUserByIdAsync(userId);
+        if (user is null) return new(CreateReviewStatus.UserNotFound);
         if (user is not null && user.IsBlocked) return new(CreateReviewStatus.UserBlocked);
+
+        var book = await _bookRepository.GetBookByIdAsync(request.BookId);
+        if (book is null) return new(CreateReviewStatus.BookNotFound);
 
         var review = await _repository.GetReviewByBookIdAndUserIdAsync(request.BookId, userId);
         if (review is not null) return new(CreateReviewStatus.AlreadyReviewed);
 
+        if (!await _userBookRepository.isBookOnUser(user!.Id, book.Id))
+        {
+            await _userBookRepository.SetBookStatusAsync(user!.Id, book.Id, BookStatus.Read);
+        }
+
         var newReview = request.ToEntity(userId);
         await _repository.AddAsync(newReview);
+
 
         var response = await _repository.GetReviewResponseByIdAsync(newReview.Id);
         return new(CreateReviewStatus.Created, response!);

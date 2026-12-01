@@ -1,9 +1,9 @@
 public class UserBookService
 {
 
-    private readonly UserBookRepository _bookRepository;
+    private readonly IUserBookRepository _bookRepository;
 
-    public UserBookService(UserBookRepository bookRepository)
+    public UserBookService(IUserBookRepository bookRepository)
     {
         _bookRepository = bookRepository;
     }
