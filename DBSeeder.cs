@@ -9,7 +9,7 @@ public static class DbSeeder
     public static async Task SeedAsync(
         AppDbContext db,
         Func<string, string> hashPassword,   // use the same hasher as your login
-        int users = 1000, int books = 5000, int reviews = 50000)
+        int users = 100, int books = 1000, int reviews = 6000)
     {
         if (await db.Set<Book>().AnyAsync())
         {
