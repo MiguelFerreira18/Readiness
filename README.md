@@ -81,3 +81,17 @@ To check the available paths check the following url: `http://localhost:5000/swa
 
 If you want to use Postman check the following url: `http://localhost:5000/openapi/v1.json`
 Download that JSON and import it onto Postman
+
+### Performance tests
+To run the performance test tun the following command:
+```bash
+jmeter -n -t plan.jmx -l <dir>/results.jtl -e -o <dir>/report/
+```
+The <dir> stands for your directory of choosing, dont put them inside the same test sepecification, create new directories for them.
+
+Another way to run:
+```bash
+RUN=stress-$(date +%Y%m%d-%H%M)
+mkdir $RUN
+jmeter -n -t plan.jmx -l $RUN/results.jtl -e -o $RUN/report/
+```
