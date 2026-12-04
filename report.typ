@@ -4,8 +4,8 @@
 // ============================================================
 
 #let project = "Readiness"
-#let version = "1.5"
-#let author = "Miguel Ferreira, Miguel Sousa, Bernardo Crista, Ana Silva"
+#let version = "1.9"
+#let author = "Miguel Ferreira, Miguel De Sousa, Bernardo Crista, Ana Silva"
 #let date = datetime.today().display("[month repr:long] [day], [year]")
 #let module = "C Sharp"
 #let instructor = "Ricardo Canelas"
@@ -108,6 +108,7 @@
   [1.0], [2026-11-02], [all], [Corrections],
   [1.5], [2026-12-04], [all], [Add API Table, remove junk, polish scope],
   [1.6], [2026-12-04], [all], [Polish Introduction and Finish Conclusion],
+  [1.9], [2026-12-04], [all], [Add diagrams],
 )
 
 #v(2em)
@@ -166,17 +167,13 @@ It concludes with a table of the API endpoints, future features and improvements
 = Overall Description
 
 == Product Perspective
-//TODO
-Explain how this product fits into the larger system or environment. Include a system context diagram if useful.
+Below is a system context diagram, @fig-context, that shows how each actor interacts with our API and internal database.
 
 #figure(
-  rect(width: 70%, height: 4cm, stroke: 0.5pt + gray)[
-    #align(center + horizon)[_Insert system context diagram here_]
-  ],
+    image("uml/systemDiagram/systemDiagram.svg", width: 80%),
   caption: [System context diagram],
 ) <fig-context>
 
-See @fig-context for the system context.
 
 == User Classes and Characteristics
 #table(
@@ -256,7 +253,7 @@ makes the API expose an endpoint showing a self-documenting user interface with 
 // Describe supported devices and hardware interactions, if any.
 
 === Software Interfaces
-Describe APIs, databases, third-party services, and protocols.
+The table below describes our API, the database used along with third-party services, and protocols.
 #table(
   columns: (auto, 1fr, auto),
   stroke: 0.5pt + luma(180),
@@ -359,9 +356,11 @@ Finally, but not less important, is the BookCategory, in essence all books are c
 A book can have multiple categories, and that's why it is reserved to a completely devoted entity for this feature.
 
 == Sequence Diagram
-//TODO:
-
-
+Here in @fig-seq-diag-get-reviews is one of the sequence diagrams of that show how an user can get the reviews for a specific book.
+#figure(
+    image("uml/sequence/Review/get_reviews.svg", width: 80%),
+  caption: [Sequence Diagram: Get Reviews],
+) <fig-seq-diag-get-reviews>
 // ============================================================
 // 6. Appendices
 // ============================================================
@@ -703,8 +702,70 @@ Nevertheless, the reality is that for some of us this was the first time working
 // ============================================================
 // 6. Appendices
 // ============================================================
-
+#pagebreak()
 = Appendices
-//TODO: Sequence diagrams
+// --- AUTH ---
 
+Here in @fig-seq-diag-block-user is the sequence diagram showing how an Administrator can block a user.
+#figure(
+  image("uml/sequence/Auth/block_user.svg", width: 80%),
+  caption: [Sequence diagram: Block User],
+) <fig-seq-diag-block-user>
+#pagebreak()
+Here in @fig-seq-diag-login is the sequence diagram showing how a user logs into the system.
+#figure(
+  image("uml/sequence/Auth/login.svg", width: 80%),
+  caption: [Sequence diagram: User Login],
+) <fig-seq-diag-login>
+#pagebreak()
+Here in @fig-seq-diag-register is the sequence diagram showing how a new user registers an account.
+#figure(
+  image("uml/sequence/Auth/register.svg", width: 80%),
+  caption: [Sequence diagram: User Registration],
+) <fig-seq-diag-register>
+#pagebreak()
+// --- AUTHORBOOK ---
+
+Here in @fig-seq-diag-assign-author is the sequence diagram showing how an Administrator assigns an author to a specific book.
+#figure(
+  image("uml/sequence/AuthorBook/assign.svg", width: 80%),
+  caption: [Sequence diagram: Assign Author to Book],
+) <fig-seq-diag-assign-author>
+#pagebreak()
+// --- BOOK ---
+
+Here in @fig-seq-diag-create-book is the sequence diagram showing how an Administrator creates a new book.
+#figure(
+  image("uml/sequence/Book/create_book.svg", width: 80%),
+  caption: [Sequence diagram: Create Book],
+) <fig-seq-diag-create-book>
+#pagebreak()
+// --- REVIEW ---
+
+Here in @fig-seq-diag-create-review is the sequence diagram showing how a user creates a review for a book.
+#figure(
+  image("uml/sequence/Review/create_review.svg", width: 80%),
+  caption: [Sequence diagram: Create Review],
+) <fig-seq-diag-create-review>
+#pagebreak()
+
+// --- USERBOOK ---
+
+Here in @fig-seq-diag-get-status is the sequence diagram showing how a user retrieves their reading status for books (Wish, Read, To Read).
+#figure(
+  image("uml/sequence/UserBook/get_status.svg", width: 80%),
+  caption: [Sequence diagram: Get Book Status],
+) <fig-seq-diag-get-status>
+#pagebreak()
+Here in @fig-seq-diag-status-delete is the sequence diagram showing how a user removes a status from a book in their library.
+#figure(
+  image("uml/sequence/UserBook/status_delete.svg", width: 80%),
+  caption: [Sequence diagram: Remove Book Status],
+) <fig-seq-diag-status-delete>
+#pagebreak()
+Here in @fig-seq-diag-status-post is the sequence diagram showing how a user sets or updates a status for a book.
+#figure(
+  image("uml/sequence/UserBook/status_post.svg", width: 80%),
+  caption: [Sequence diagram: Set Book Status],
+) <fig-seq-diag-status-post>
 )

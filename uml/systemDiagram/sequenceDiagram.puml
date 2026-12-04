@@ -1,0 +1,19 @@
+﻿@startuml
+!theme plain
+skinparam componentStyle rectangle
+
+actor "Standard User" as user
+actor "Author" as author
+actor "Moderator / Admin" as admin
+
+node "Readiness API" as api 
+
+database "MySQL Database" as db
+
+user --> api : Views books, writes reviews,\nmanages personal lists
+author --> api : (All user actions) \n claims authorship of books
+admin --> api : Manages books, blocks users,\nmoderates reviews
+
+
+api <--> db : Reads/Writes all data\n(Users, Books, Reviews)
+@enduml
