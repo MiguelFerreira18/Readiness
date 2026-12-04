@@ -361,6 +361,50 @@ Here in @fig-seq-diag-get-reviews is one of the sequence diagrams of that show h
     image("uml/sequence/Review/get_reviews.svg", width: 80%),
   caption: [Sequence Diagram: Get Reviews],
 ) <fig-seq-diag-get-reviews>
+
+== Stress Testing
+
+To understand the API's performance, we analyze four key metrics in the table below. 
+Throughput measures the volume of successful requests processed per second, indicating overall capacity. 
+The 95th percentile response time represents the latency experienced by 95% of users, ignoring extreme outliers. 
+Finally, the error rate is the percentage of failed requests, demonstrating overall system reliability.
+
+Drawing from these metrics, we can conclude that the system is highly stable. 
+Throughput remained consistent across most tests, and the error rate was effectively zero, proving the API manages its resources efficiently.
+We can also observe a clear difference in endpoint weight: the books endpoint handles double the traffic and is significantly faster than the reviews endpoint. 
+This is likely because fetching reviews requires complex database joins linking users and books, whereas fetching books is a simpler read.
+
+Furthermore, the system degrades gracefully under stress. 
+While response times increase significantly under maximum load, throughput does not collapse, meaning the API slows down rather than breaking entirely. 
+The system also demonstrates strong spike recovery; throughput remained high during sudden bursts, and most users continued to experience fast response times. 
+
+Finally, the reviews endpoint is the primary bottleneck. It generated all the errors and hit almost 3s response time for most users while stressed, 
+indicating that future scaling efforts should prioritize paginating this specific resource.
+
+#pagebreak()
+
+#table(
+  columns: (auto, auto, auto, auto, auto),
+  align: (left, center, center, center, center),
+  stroke: 0.5pt + gray,
+  inset: 4pt,
+  
+  table.header(
+    [*Endpoint*], [*Test Type*], [*Throughput (req/s)*], [*95th Percentile (ms)*], [*Error Rate (%)*]
+  ),
+  
+  // --- GET_BOOKS ---
+  table.cell(rowspan: 4)[*GET /api/books*], [Load], [364.02], [348],  [0.00],
+  [Spike], [359.23], [174],  [0.00],
+  [Soak], [360.89], [511],  [0.00],
+  [Stress], [341.92], [1625],  [0.00],
+  
+  // --- GET_REVIEWS ---
+  table.cell(rowspan: 4)[*GET /api/reviews*], [Load], [171.43], [1087],  [0.004],
+  [Spike], [171.26], [567],  [0.00],
+  [Soak], [170.05], [1718],  [0.00],
+  [Stress], [170.26], [2871],  [0.018]
+)
 // ============================================================
 // 6. Appendices
 // ============================================================
