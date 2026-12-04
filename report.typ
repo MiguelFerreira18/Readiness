@@ -105,7 +105,9 @@
   inset: 7pt,
   [*Version*], [*Date*], [*Author*], [*Description of change*],
   [0.1], [2026-11-04], [all], [Initial draft],
-  [1.0], [YYYY-MM-DD], [Your Name], [First release],
+  [1.0], [2026-11-02], [all], [Corrections],
+  [1.5], [2026-12-04], [all], [Add API Table, remove junk, polish scope],
+  [1.6], [2026-12-04], [all], [Polish Introduction and Finish Conclusion],
 )
 
 #v(2em)
@@ -126,8 +128,8 @@ The following document is presented as the final report for the work developed f
 == Scope
 The software product is called readiness (read + readiness) it is an identical software to Goodreads, and has its basic features to be considered a working MVP.
 In this case, it allows users to sign in and sign up, it also allows them to add, remove books from their _read_ or _want to read_ list, it also allows users to add books to a whishlist
-and more importantly it also allows users to review the books they have read, this in addition to the ability to add the time it took to read a certain book
-will allow for different dashboards and data analysis.
+and more importantly it also allows users to review the books they have read, this in addition to the ability to add the time it took to read a certain book. 
+This information can later be processed into different dashboards and data analysis workflows.
 
 The software uses JWT authentication and Role-Based Access Control, which strictly separates Users from Administrators/Moderators. 
 The latter possess the moderation power: to remove reviews if deemed inappropriate, to block or unblock users, to add or remove books.
@@ -144,15 +146,18 @@ Architecturally, the software uses MVC—separating data models, Controllers, Se
   [API], [Application Programming Interface],
   [UI], [User Interface],
   [REST], [Representational State Transfer],
+  [ERD], [Entity Relationship Diagram],
 )
 
-== References
+//== References
 //- IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018, Requirements engineering
 //- Other project documents (add here)
 
 == Overview
-//TODO
-Briefly explain how the rest of the document is organized.
+This reports represents the techincal documentation of our Readiness API. It starts with an Introduction and Overall Description. 
+It then details Specific Requirements (functional and non-functional). Afterwhich the domain model is presented with the ERD along with an example sequence diagram.
+It concludes with a table of the API endpoints, future features and improvements along with our introspective criticism of what was or was not accomplished.
+
 
 // ============================================================
 // 2. Overall Description
@@ -189,7 +194,7 @@ See @fig-context for the system context.
 // == Operating Environment
 // Hardware, operating systems, browsers, and other software the product must work with.
 == Assumptions and Dependencies
-Since this is a prototype, some parts of the security are going to be ignored, for example csrf protection is one of the parts, not only that
+Since this is a prototype, some parts of the security are going to be ignored, for example JWT encryption is one of the parts, not only that
 but also allowing .env variables to be injected through a .env and not with the c sharp standard.
 
 As for the dependencies, we are currently relying on a few, like Xunit for Unit testing, AspNet Authentication package
@@ -679,12 +684,27 @@ A book can have multiple categories, and that's why it is reserved to a complete
 ```], 
   [Updates the current user's profile information.]
 )
- 
+
+
+== Future Iterations
+
+The project as of now is still a slim MVP, which still requires more features for it to become a robust well-rounded solution. In the list below we detail important upcoming features and improvements:
+- *Pagination:* As the database grows with new book, reviews and users, the lack of pagination becomes a bottleneck to the response time of any of the GET all methods.
+- *Author/Publisher adding their books:* Currently we have no workflow that allows an author to add their books. We will create a workflow that allows a verified published to create a User account which is the author of any books. A list which only the publisher can update
+- *Co-authors:* Currently we do not allow a book to have more than one author. We will add this as the project grows - so that in combination with the feature above two authors from a Publisher can check their reviews and books independelty.
+- *Frontend:* Our product is simply the API itself, however we are contemplating, in the future, creating a modern web-based frontend that will act as the frontdoor to our API. Nevertheless, our API will remain accessable to those whose access has been granted after duefull acquisition.
+- *JWE:* Our Authentication can be improved with the usage of JWE, so that the token at rest in the browser is encrypted.
+
+== Our Final Input
+
+As a whole we think that we have accomplished what was asked and predetermined in our use cases and requisites. Of course the previous subchapter highlights that the API can execute much more than it currently does, and that some technical aspects can and should be improved.
+Nevertheless, the reality is that for some of us this was the first time working with ASP.NET and C\#, and to others the first time buidling an REST API - so all in all we believe that the working product is adequate for what was requested.
 
 // ============================================================
 // 6. Appendices
 // ============================================================
 
 = Appendices
+//TODO: Sequence diagrams
 
 )
