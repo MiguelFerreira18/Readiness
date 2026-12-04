@@ -4,7 +4,7 @@
 // ============================================================
 
 #let project = "Readiness"
-#let version = "1.0"
+#let version = "1.5"
 #let author = "Miguel Ferreira, Miguel Sousa, Bernardo Crista, Ana Silva"
 #let date = datetime.today().display("[month repr:long] [day], [year]")
 #let module = "C Sharp"
@@ -28,7 +28,7 @@
       #set text(size: 9pt, fill: gray)
       #line(length: 100%, stroke: 0.5pt + gray)
       #v(-0.5em)
-      Confidential #h(1fr) Page #counter(page).display("1 of 1", both: true)
+      #h(1fr) Page #counter(page).display("1 of 1", both: true)
     ]
   },
 )
@@ -129,10 +129,10 @@ In this case, it allows users to sign in and sign up, it also allows them to add
 and more importantly it also allows users to review the books they have read, this in addition to the ability to add the time it took to read a certain book
 will allow for different dashboards and data analysis.
 
-For the moderation team, the idea is to allow them to add new books that aren't in the platform,
-not only that it also allows them to moderate the reviews present in a certain book by removing certain bad reviews and finally, they can also approve or disapprove
-of users requesting author status on the website.
+The software uses JWT authentication and Role-Based Access Control, which strictly separates Users from Administrators/Moderators. 
+The latter possess the moderation power: to remove reviews if deemed inappropriate, to block or unblock users, to add or remove books.
 
+Architecturally, the software uses MVC—separating data models, Controllers, Services, and Repositories. It has unit testing to prevent future breaking changes.
 == Definitions, Acronyms, and Abbreviations
 #table(
   columns: (auto, 1fr),
@@ -147,10 +147,11 @@ of users requesting author status on the website.
 )
 
 == References
-- IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018, Requirements engineering
-- Other project documents (add here)
+//- IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018, Requirements engineering
+//- Other project documents (add here)
 
 == Overview
+//TODO
 Briefly explain how the rest of the document is organized.
 
 // ============================================================
@@ -160,6 +161,7 @@ Briefly explain how the rest of the document is organized.
 = Overall Description
 
 == Product Perspective
+//TODO
 Explain how this product fits into the larger system or environment. Include a system context diagram if useful.
 
 #figure(
@@ -170,9 +172,6 @@ Explain how this product fits into the larger system or environment. Include a s
 ) <fig-context>
 
 See @fig-context for the system context.
-
-== Product Functions
-Summarize the major functions the software will perform.
 
 == User Classes and Characteristics
 #table(
@@ -189,18 +188,13 @@ Summarize the major functions the software will perform.
 
 // == Operating Environment
 // Hardware, operating systems, browsers, and other software the product must work with.
-
-== Design and Implementation Constraints
-The mandatory constraint is to have an API made with C sharp with dotnet framework,
-outside of that we were given as much creativity freedom as we wanted. 
-
 == Assumptions and Dependencies
-Since its for show purpose some parts of the security are going to be ignored, for example csrf protection is one of the parts, not only that
+Since this is a prototype, some parts of the security are going to be ignored, for example csrf protection is one of the parts, not only that
 but also allowing .env variables to be injected through a .env and not with the c sharp standard.
 
 As for the dependencies, we are currently relying on a few, like Xunit for Unit testing, AspNet Authentication package
 this allows us to make sign in and sign on's more secure, the DotNetEnv package which allows us to read automatically
-the .env variables, making the development more smooth and finally the the OpenApi specification package, which
+the .env variables, making the development more smooth and finally the OpenApi specification package, which
 makes the API expose an endpoint showing a self-documenting user interface with all the paths the REST API provides.
 
 // ============================================================
@@ -360,25 +354,337 @@ Finally, but not less important, is the BookCategory, in essence all books are c
 A book can have multiple categories, and that's why it is reserved to a completely devoted entity for this feature.
 
 == Sequence Diagram
+//TODO:
 
 
+// ============================================================
+// 6. Appendices
+// ============================================================
+= Conclusion
+== Our API Solution
+
+#show raw: set text(size: 5pt)
+#show table: set text(size: 7pt)
+
+#v(0.5em)
+#table(
+  columns: (auto, auto, 1.8fr, 1.8fr, 1.5fr),
+  align: (left, left, left, left, left),
+  stroke: 0.5pt + gray,
+  inset: 4pt,
+   
+  table.header(
+    [*Method*], [*URI*], [*Request JSON*], [*Response JSON*], [*Description*]
+  ),
+  
+  // --- ADMIN ---
+  [PATCH], [/api/admin/block/{id}], 
+  [-], 
+  [-], 
+  [Blocks a user account. Admin only.],
+  
+  [PATCH], [/api/admin/unblock/{id}], 
+  [-], 
+  [-], 
+  [Unblocks a user account. Admin only.],
+  
+  // --- AUTH ---
+  [POST], [/api/auth/register], 
+  [```json
+{
+  "email": "string",
+  "name": "string",
+  "yearOfBirth": 0,
+  "password": "string"
+}
+```], 
+  [```json
+{
+  "id": 0,
+  "email": "string",
+  "name": "string",
+  "yearOfBirth": 0
+}
+```], 
+  [Registers a new user.],
+  
+  [POST], [/api/auth/login], 
+  [```json
+{
+  "email": "string",
+  "password": "string"
+}
+```], 
+  [```json
+{
+  "id": 0,
+  "email": "string",
+  "name": "string"
+}
+```], 
+  [Authenticates user and sets an HTTP-only JWT cookie.],
+  
+  [POST], [/api/auth/logout], 
+  [-], 
+  [-], 
+  [Invalidates the current JWT, clearing the cookie.],
+  
+  [POST], [/api/auth/change-password], 
+  [```json
+{
+  "currentPassword": "string",
+  "newPassword": "string"
+}
+```], 
+  [-], 
+  [Updates the user's password.],
+  
+  // --- AUTHORBOOKS ---
+  [POST], [/api/author-books/assign], 
+  [```json
+{
+  "userId": 0,
+  "bookId": 0
+}
+```], 
+  [-], 
+  [Assigns an author role to a user for a specific book. Admin only.],
+  
+  // --- BOOKS ---
+  [POST], [/api/books], 
+  [```json
+{
+  "name": "string",
+  "summary": "string",
+  "publisher": "string",
+  "yearOfRelease": 0,
+  "numberOfPage": 0,
+  "isbn": 0,
+  "categories": ["string"]
+}
+```], 
+  [```json
+{
+  "id": 0,
+  "name": "string",
+  "summary": "string",
+  "publisher": "string",
+  "yearOfRelease": 0,
+  "numberOfPage": 0,
+  "isbn": 0,
+  "categories": ["string"]
+}
+```], 
+  [Creates a new book. Admin only.],
+  
+  [GET], [/api/books], 
+  [-], 
+  [```json
+[
+  {
+    "id": 0,
+    "name": "string",
+    "summary": "string",
+    "publisher": "string",
+    "yearOfRelease": 0,
+    "numberOfPage": 0,
+    "isbn": 0,
+    "categories": ["string"]
+  }
+]
+```], 
+  [Retrieves all books in the catalog.],
+  
+  [GET], [/api/books/{id}], 
+  [-], 
+  [```json
+{
+  "id": 0,
+  "name": "string",
+  "summary": "string",
+  "publisher": "string",
+  "yearOfRelease": 0,
+  "numberOfPage": 0,
+  "isbn": 0,
+  "categories": ["string"]
+}
+```], 
+  [Retrieves a specific book by its ID.],
+  
+  [PUT], [/api/books/{id}], 
+  [```json
+{
+  "name": "string",
+  "summary": "string",
+  "publisher": "string",
+  "yearOfRelease": 0,
+  "numberOfPage": 0,
+  "isbn": 0
+}
+```], 
+  [```json
+{
+  "id": 0,
+  "name": "string",
+  "summary": "string",
+  "publisher": "string",
+  "yearOfRelease": 0,
+  "numberOfPage": 0,
+  "isbn": 0,
+  "categories": ["string"]
+}
+```], 
+  [Updates an existing book. Admin only.],
+
+  // --- REVIEWS ---
+  [GET], [/api/reviews], 
+  [-], 
+  [```json
+[
+  {
+    "id": 0,
+    "text": "string",
+    "star": 0,
+    "bookId": 0,
+    "timeToRead": 0.1,
+    "userName": "string",
+    "dateOfReview": "datetime"
+  }
+]
+```], 
+  [Retrieves all reviews (supports query filters).],
+  
+  [POST], [/api/reviews], 
+  [```json
+{
+  "bookId": 0,
+  "text": "string",
+  "star": 0,
+  "timeToRead": 0.1
+}
+```], 
+  [```json
+{
+  "id": 0,
+  "text": "string",
+  "star": 0,
+  "bookId": 0,
+  "timeToRead": 0.1,
+  "userName": "string",
+  "dateOfReview": "datetime"
+}
+```], 
+  [Creates a review for a book.],
+  
+  [GET], [/api/reviews/{id}], 
+  [-], 
+  [```json
+{
+  "id": 0,
+  "text": "string",
+  "star": 0,
+  "bookId": 0,
+  "timeToRead": 0.1,
+  "userName": "string",
+  "dateOfReview": "datetime"
+}
+```], 
+  [Retrieves a specific review by ID.],
+  
+  [PUT], [/api/reviews/{id}], 
+  [```json
+{
+  "text": "string",
+  "star": 0,
+  "timeToRead": 0.1
+}
+```], 
+  [```json
+{
+  "id": 0,
+  "text": "string",
+  "star": 0,
+  "bookId": 0,
+  "timeToRead": 0.1,
+  "userName": "string",
+  "dateOfReview": "datetime"
+}
+```], 
+  [Updates an existing review.],
+  
+  [DELETE], [/api/reviews/{id}], 
+  [-], 
+  [-], 
+  [Soft-deletes a review.],
+  
+  // --- USERBOOK ---
+  [POST], [/api/UserBook/status], 
+  [```json
+{
+  "bookId": 0,
+  "status": "string"
+}
+```], 
+  [```json
+"string"
+```], 
+  [Sets a reading status (Wish, ToRead, Read) for a book.],
+  
+  [DELETE], [/api/UserBook/status], 
+  [```json
+{
+  "bookId": 0,
+  "status": "string"
+}
+```], 
+  [-], 
+  [Removes a reading status from a book.],
+  
+  [GET], [/api/UserBook/wish], 
+  [-], 
+  [```json
+"Array<Book>"
+```], 
+  [Retrieves all books wishlisted by the current user.],
+  
+  [GET], [/api/UserBook/read], 
+  [-], 
+  [```json
+"Array<Book>"
+```], 
+  [Retrieves all books marked as read by the current user.],
+  
+  [GET], [/api/UserBook/toread], 
+  [-], 
+  [```json
+"Array<Book>"
+```], 
+  [Retrieves all books marked as 'to read' by the current user.],
+  
+  // --- USERS ---
+  [PUT], [/api/users/me], 
+  [```json
+{
+  "name": "string",
+  "email": "string",
+  "yearOfBirth": 0
+}
+```], 
+  [```json
+{
+  "id": 0,
+  "email": "string",
+  "name": "string"
+}
+```], 
+  [Updates the current user's profile information.]
+)
  
 
 // ============================================================
-// 5. Appendices
+// 6. Appendices
 // ============================================================
 
 = Appendices
 
-== Appendix A: Use Cases
-Add detailed use cases or user stories here.
-
-== Appendix B: Open Issues
-#table(
-  columns: (auto, 1fr, auto),
-  stroke: 0.5pt + luma(180),
-  fill: (_, y) => if y == 0 { luma(230) } else { none },
-  inset: 7pt,
-  [*ID*], [*Issue*], [*Owner*],
-  [TBD-1], [Describe an unresolved question.], [Name],
 )
