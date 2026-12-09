@@ -364,7 +364,7 @@ Here in @fig-seq-diag-get-reviews is one of the sequence diagrams of that show h
   caption: [Sequence Diagram: Get Reviews],
 ) <fig-seq-diag-get-reviews>
 
-== Stress Testing
+== Performance Testing
 
 To understand the API's performance, we analyze four key metrics in the table below. 
 Throughput measures the volume of successful requests processed per second, indicating overall capacity. 
