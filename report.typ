@@ -280,16 +280,18 @@ The table below describes our API, the database used along with third-party serv
 
 == Non-Functional Requirements
 
-// === Performance
-// #req-table(
-//   [NFR-001], [The system shall respond to 95% of user requests within 2 seconds under normal load.], [High],
-//   [NFR-002], [The system shall support at least 1,000 concurrent users.], [Medium],
-// )
+=== Performance
+#req-table(
+  [NFR-001], [The system shall respond to 95% of user requests within 2 seconds under normal load],
+  [NFR-002], [The system shall support at least 500 concurrent users during a spike in usage, while responding to 95% of requests within 4 seconds.],
+  [NFR-003], [The system shall respond to 95% of user request withing 4 seconds under extreme load],
+  [NFR-004], [The system shall respond to 95% of user requests within 2 seconds during 1 hour of continuous operation under normal load],
+)
 
 === Security
 #req-table(
-  [NFR-001], [Request to add, modify or delete data shall always have a Bearer token.],
-  [NFR-002], [Passwords shall be stored as an Hash of the original password],
+  [NFR-005], [Request to add, modify or delete data shall always have a Bearer token.],
+  [NFR-006], [Passwords shall be stored as an Hash of the original password],
 )
 
 // === Reliability and Availability
@@ -304,7 +306,7 @@ The table below describes our API, the database used along with third-party serv
 
 === Maintainability
 #req-table(
-  [NFR-001], [The codebase shall have automated test coverage of at least 70%.],
+  [NFR-007], [The codebase shall have automated test coverage of at least 70%.],
 )
 
 // ============================================================
