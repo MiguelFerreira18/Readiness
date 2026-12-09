@@ -301,3 +301,6 @@ coveragereport/
 
 cookies.txt
 ./cookies.txt
+*.jtl
+**/jmeter.log
+**/jmeter-report.log

@@ -17,7 +17,7 @@ var jwtSettings = builder.Configuration.GetSection("Jwt").Get<JwtSettings>()
 if (string.IsNullOrWhiteSpace(jwtSettings.Issuer) ||
     string.IsNullOrWhiteSpace(jwtSettings.Audience) ||
     Encoding.UTF8.GetByteCount(jwtSettings.SigningKey) < 32 ||
-    jwtSettings.ExpirationMinutes is < 1 or > 1440)
+    jwtSettings.ExpirationMinutes is < 1 or > 4440)
 {
     throw new InvalidOperationException(
         "JWT requires an issuer, audience, a signing key of at least 32 bytes, " +
@@ -102,7 +102,17 @@ builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IAdminService, AdminService>();
 
 var app = builder.Build();
+if (args.Contains("--seed"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();                 // make sure the schema exists
 
+    // Use the same hasher your AuthService uses:
+    var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>();
+    await DbSeeder.SeedAsync(db, pwd => hasher.HashPassword(new User(),pwd));
+    return;                                           // exit instead of starting the web server
+}
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
